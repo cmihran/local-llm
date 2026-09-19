@@ -1,0 +1,18 @@
+# Swift-Qwen3.8-27B for Ollama 0.33 or newer
+#
+#   ollama create swift -f <(curl -fsSL https://huggingface.co/ukisai/Swift-Qwen3.8-27B-GGUF/resolve/main/Modelfile) && ollama run swift
+#
+# Swift's embedded chat template is identical to Qwen3.8's, so this uses Ollama's
+# built-in Qwen3.8 renderer and parser. For another tier, change the tag after FROM.
+
+FROM hf.co/ukisai/Swift-Qwen3.8-27B-GGUF:Q4_K_M
+
+RENDERER qwen3.8
+PARSER qwen3.5
+
+PARAMETER temperature 1.0
+PARAMETER top_p 0.95
+PARAMETER top_k 20
+PARAMETER min_p 0
+PARAMETER presence_penalty 0
+PARAMETER repeat_penalty 1.0

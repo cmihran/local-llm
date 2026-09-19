@@ -1,0 +1,9 @@
+# Multi-GB local blobs — kept on disk per AGENTS.md, never committed.
+# Re-download via the commands in AGENTS.md.
+models/*.gguf
+models/.cache/
+bin/*.zip
+bin/prism/
+# bench/ sandboxes: keep sources + Modelfiles, never the blobs/pycache
+bench/**/*.gguf
+**/__pycache__/
