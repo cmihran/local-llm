@@ -137,6 +137,38 @@ python -m huggingface_hub.cli.hf download prism-ml/Ternary-Bonsai-2-27B-gguf Ter
 - `gpt-oss:20b` (21B MoE, 3.6B active, ~13GB) as the "local Flash" shape if 27B
   proves too big for 200k+.
 
+## Serving (2026-11-25): upstream llama-server router mode
+
+Day-to-day: `just` (lists recipes) — `serve`/`stop`/`restart`/`status`/`web`/`chat`/
+`warm`/`code`/`bench`/`pull`. Helper client: `tools/llm.py`. Bench: `bench/abliterated/`.
+`.\start-server.ps1` → llama.cpp b12728 router on :8080, `--models-max 1`, models and
+per-model flags in `models\abliterated\presets.ini` (`[*]` = shared flags).
+Pick model via web UI dropdown (http://localhost:8080) or `"model"` field in API calls;
+swap ~10-17s. To add a model: new `[name]` section with `model = <path>`, restart.
+A stray `handy-computer/parakeet...` entry shows up from the HF cache — ignore it.
+
+## Pulled (2026-11-25): abliterated Qwen3.8-27B for pentest work
+
+In `models/abliterated/`, all Q5_K_M (~19.5GB; 128k bf16 KV ≈ 29GB total, use
+`-ctk q8_0 -ctv q8_0` for headroom). Picked from the Abliterlitics 12-way
+comparison (huggingface.co/DreamFast/Qwen-3.8-27b-abliterlitics).
+Measured 2026-11-25 on upstream llama.cpp b12728 (`bin/llamacpp-b12728`, CUDA 13.5,
+`-c 131072 -ctk q8_0 -ctv q8_0 --jinja --temp 0.65 --reasoning-budget 2048`):
+all three ~63-65 tok/s decode, 28.7-29.1GB VRAM, forced tool call 3/3 clean
+(single `tool_calls`, valid JSON, no XML leak). Bench: `C:\Dev\bench\abliterated\bench.py`.
+MTP (2026-11-25, `RVN-Q5_K_M-mtp.gguf`, quicksort prompt, single run each):
+off 67.5 tok/s | `--spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-p-min 0.65` 80.2 |
+n3 p0.65 93.4 | **n3 p0 (default p-min) 107.7 tok/s, 59% accept, 31.1GB VRAM** — best,
+tool calls still 3/3 clean. VRAM is tight with MTP at 128k; drop to `-c 98304` if OOM.
+Long-context MTP behavior untested (community reports gains fade past ~100k).
+
+- `Qwen3.8-27B-Uncensored-Q5_K_M.gguf` ← `orcarouter/Qwen3.8-27B-Uncensored-GGUF`
+  (GATED: needs HF login + accepted terms). Most compliant (82%), ~no benchmark loss.
+- `Qwen3.8-27B-heretic-ara.i1-Q5_K_M.gguf` ← `mradermacher/Qwen3.8-27B-heretic-ara-i1-GGUF`.
+  Best HumanEval retention (+3.1pp) but still refuses ~1/3 of HarmBench.
+- `RVN-Q5_K_M.gguf` ← `0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF`.
+  Two-pass ARA, HumanEval +2.4pp, 71% compliant.
+
 ## Pulled (Ollama, live in opencode.jsonc @ true 32k)
 
 - `ollama/swift-27b` ← `ukisai/Swift-Qwen3.8-27B-GGUF:Q4_K_M` (18GB, Swift-1.0
