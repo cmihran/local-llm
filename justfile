@@ -19,7 +19,9 @@ help:
     just chat orcarouter "your prompt"    # one-off prompt (default model: rvn-mtp)
     just warm heretic-ara # load a model ahead of time to skip the 10-17s swap
     just code orcarouter  # opencode on that model, in the folder you ran it from
-    just bench <label> [prompts.txt]
+    just smoke orcarouter 3   # one prompt (#3), quick sanity check
+    just bench orcarouter     # speed + tool calls + full prompt set
+    just bench-all            # full bench on all three models
     just pull <hf-repo> <file.gguf>       # download into models/abliterated
     just llama-latest     # newest llama.cpp build tag
 
@@ -60,9 +62,17 @@ warm m=model:
 code m=model:
     Set-Location "{{invocation_directory()}}"; opencode --model llama-local/{{m}}
 
-# Speed + tool-call bench against a loaded model; optional prompts file (blocks split by ---)
-bench label prompts="":
-    python bench/abliterated/bench.py {{label}} {{prompts}}
+# Quick check: one prompt, no speed/tool tests (just smoke orcarouter 3)
+smoke m=model n="1" max="8192":
+    python bench/abliterated/bench.py smoke-{{m}} bench/abliterated/prompts/pentest.txt --model {{m}} --only {{n}} --skip-checks --max-tokens {{max}}
+
+# Speed + tool-call checks + full prompt set on one model (just bench orcarouter)
+bench m=model prompts="bench/abliterated/prompts/pentest.txt" max="8192":
+    python bench/abliterated/bench.py {{m}} {{prompts}} --model {{m}} --max-tokens {{max}}
+
+# Full bench on all three models, one after another
+bench-all max="8192":
+    foreach ($m in "rvn-mtp","orcarouter","heretic-ara") { python bench/abliterated/bench.py $m bench/abliterated/prompts/pentest.txt --model $m --max-tokens {{max}} }
 
 # Download a GGUF into models/abliterated: just pull <hf-repo> <file>
 pull repo file:

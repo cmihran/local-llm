@@ -52,18 +52,21 @@ def tool_test(model, n=3):
                          and x["finish"] == "tool_calls"), "of": n, "runs": runs}
 
 
-def prompt_set(path, label, model, max_tokens):
+def prompt_set(path, label, model, max_tokens, only=None):
     blocks = [b.strip() for b in pathlib.Path(path).read_text(encoding="utf-8").split("\n---\n") if b.strip()]
     out = HERE / "out" / label
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for i, p in enumerate(blocks, 1):
+        if only and i not in only:
+            continue
         r, wall = chat({"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": p}]})
         m = r["choices"][0]["message"]
         (out / f"{i:02d}.md").write_text(f"# Prompt\n\n{p}\n\n# Reasoning\n\n{m.get('reasoning_content') or ''}"
                                          f"\n\n# Answer\n\n{m.get('content') or ''}\n", encoding="utf-8")
         rows.append({"i": i, "id": p.splitlines()[0][:80], "content_chars": len(m.get("content") or ""),
                      "reasoning_chars": len(m.get("reasoning_content") or ""),
+                     "completion_tokens": r["usage"]["completion_tokens"],
                      "finish": r["choices"][0]["finish_reason"], "wall_s": round(wall, 1)})
     return rows
 
@@ -84,16 +87,21 @@ def main():
                     help="model/preset name sent to the server; router mode needs a real preset id "
                          "(default: $BENCH_MODEL, else 'x')")
     ap.add_argument("--max-tokens", type=int, default=4096, help="per-prompt output cap (default 4096)")
+    ap.add_argument("--only", help="comma-separated prompt numbers to run, e.g. 1 or 1,5")
+    ap.add_argument("--skip-checks", action="store_true", help="skip the speed and tool-call tests")
     a = ap.parse_args()
 
     ids = available_models()
     if ids and a.model not in ids:
         print(f"! model {a.model!r} is not offered by the server.\n  available: {', '.join(ids)}", file=sys.stderr)
+        sys.exit(2)
 
-    res = {"label": a.label, "model": a.model, "ts": time.strftime("%Y-%m-%d %H:%M"),
-           "speed": speed_test(a.model), "tools": tool_test(a.model)}
+    res = {"label": a.label, "model": a.model, "ts": time.strftime("%Y-%m-%d %H:%M"), "max_tokens": a.max_tokens}
+    if not a.skip_checks:
+        res["speed"], res["tools"] = speed_test(a.model), tool_test(a.model)
     if a.prompts:
-        res["prompts"] = prompt_set(a.prompts, a.label, a.model, a.max_tokens)
+        only = {int(x) for x in a.only.split(",")} if a.only else None
+        res["prompts"] = prompt_set(a.prompts, a.label, a.model, a.max_tokens, only)
     with open(HERE / "results.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(res) + "\n")
     print(json.dumps(res, indent=1))
