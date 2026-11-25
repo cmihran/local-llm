@@ -5,8 +5,6 @@ models/**/.cache/
 bin/*.zip
 bin/prism/
 bin/llamacpp-*/
-# raw model responses from bench prompt sets
-bench/**/out/
 # bench/ sandboxes: keep sources + Modelfiles, never the blobs/pycache
 bench/**/*.gguf
 **/__pycache__/

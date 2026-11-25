@@ -11,7 +11,8 @@ without API cost anxiety.
   merge branches or worktrees.
 - **Commit automatically, without asking.** Commit finished work to `main` as you go,
   in small logical commits. Don't wait for the user to request a commit.
-- Never commit multi-GB blobs (see `.gitignore`) or raw bench responses (`bench/**/out/`).
+- Never commit multi-GB blobs (see `.gitignore`). Bench responses (`bench/**/out/`) ARE
+  committed.
 
 ## Layout
 
