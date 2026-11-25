@@ -176,6 +176,8 @@ Long-context MTP behavior untested (community reports gains fade past ~100k).
   Best HumanEval retention (+3.1pp) but still refuses ~1/3 of HarmBench.
 - `RVN-Q5_K_M.gguf` ← `0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF`.
   Two-pass ARA, HumanEval +2.4pp, 71% compliant.
+- `Qwen3.8-27B.Q5_K_M.gguf` ← `mradermacher/Qwen3.8-27B-GGUF` (preset `qwen3.8-stock`).
+  Stock, NOT abliterated — same-quant baseline for the abliterated A/B.
 
 ## Pulled (Ollama, live in opencode.jsonc @ true 32k)
 
