@@ -5,6 +5,14 @@ This folder houses local-LLM experiments on this machine (Windows 11, PowerShell
 Goal: fast, medium-smart local model with 128k+ usable context for opencode,
 without API cost anxiety.
 
+## Git workflow
+
+- **No branches.** All work happens directly on `main`. Never create, switch to, or
+  merge branches or worktrees.
+- **Commit automatically, without asking.** Commit finished work to `main` as you go,
+  in small logical commits. Don't wait for the user to request a commit.
+- Never commit multi-GB blobs (see `.gitignore`) or raw bench responses (`bench/**/out/`).
+
 ## Layout
 
 - `bin/prism/` — PrismML llama.cpp fork binaries (CUDA 12.4 build). THIS IS NOT STOCK.
