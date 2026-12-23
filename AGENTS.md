@@ -149,11 +149,25 @@ python -m huggingface_hub.cli.hf download prism-ml/Ternary-Bonsai-2-27B-gguf Ter
 
 Day-to-day: `just` (lists recipes) — `serve`/`stop`/`restart`/`status`/`web`/`chat`/
 `warm`/`code`/`bench`/`pull`. Helper client: `tools/llm.py`. Bench: `bench/abliterated/`.
-`.\start-server.ps1` → llama.cpp b12728 router on :8080, `--models-max 1`, models and
+`.\start-server.ps1` → llama.cpp b13638 router on :8080 (since 2026-12-22; b12728 kept in
+`bin/` for rollback), `--models-max 1`, models and
 per-model flags in `models\abliterated\presets.ini` (`[*]` = shared flags).
 Pick model via web UI dropdown (http://localhost:8080) or `"model"` field in API calls;
 swap ~10-17s. To add a model: new `[name]` section with `model = <path>`, restart.
 A stray `handy-computer/parakeet...` entry shows up from the HF cache — ignore it.
+
+## Pulled (2026-12-22): Qwen4-35B-A3B (preset `qwen4`)
+
+- `models/qwen4/UD-Q4_K_XL/` (2 shards, 24.7GB + 11.5GB) ← `unsloth/Qwen4-35B-A3B-GGUF`,
+  Apache-2.0, stock (not abliterated). MoE, 35B total / ~3B active, native 1M ctx.
+  Shard 2 is the n-gram (engram) table; `override-tensor per_layer_token_embd=CPU` +
+  `lazy-mode on` keeps it out of VRAM. MTP head is built in (`draft-mtp`, n-max 2).
+- Needs llama.cpp with PR #33626 (merged 2026-12-03); b12728 is too old.
+- Setup check (single runs, not a bench): 128k ctx, q8 KV, 31.2-31.3GB VRAM total with ~6.3GB
+  already used by the desktop. Decode 165-277 tok/s, prefill 7.5k tok/s on a 100k-token
+  prompt, needle found, one tool call clean. If it OOMs, close GPU apps or lower `ctx-size`.
+- `models/qwen4/mmproj-F16.gguf` (vision) is downloaded but not wired into the preset.
+- opencode: `llama-local/qwen4`, limit 131072 / 114688 / 16384.
 
 ## Pulled (2026-11-25): abliterated Qwen3.8-27B for pentest work
 

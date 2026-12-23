@@ -25,7 +25,7 @@ help:
     just pull <hf-repo> <file.gguf>       # download into models/abliterated
     just llama-latest     # newest llama.cpp build tag
 
-    Models: rvn-mtp (fastest, ~108 tok/s), orcarouter, heretic-ara
+    Models: rvn-mtp (~108 tok/s), orcarouter, heretic-ara, qwen3.8-stock, qwen4 (35B MoE)
     From another folder: just -f C:\Dev\local-llm\justfile code
     '@
 
@@ -78,7 +78,7 @@ bench-all max="8192":
 pull repo file:
     python -m huggingface_hub.cli.hf download {{repo}} {{file}} --local-dir models/abliterated
 
-# Show the newest llama.cpp build (we pin to bin/llamacpp-b12728)
+# Show the newest llama.cpp build (we pin to bin/llamacpp-b13638)
 llama-latest:
     python -c "import urllib.request,json; r=json.loads(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=1',timeout=30).read())[0]; print(r['tag_name'], r['published_at'])"
 
