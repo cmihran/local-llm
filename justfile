@@ -25,7 +25,8 @@ help:
     just pull <hf-repo> <file.gguf>       # download into models/abliterated
     just llama-latest     # newest llama.cpp build tag
 
-    Models: rvn-mtp (~108 tok/s), orcarouter, heretic-ara, qwen3.8-stock, qwen4 (35B MoE)
+    Models: rvn-mtp (~108 tok/s), orcarouter, heretic-ara, qwen3.8-stock, qwen4 (35B MoE),
+            qwen4-heretic (abliterated qwen4)
     From another folder: just -f C:\Dev\local-llm\justfile code
     '@
 

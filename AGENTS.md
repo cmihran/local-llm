@@ -167,7 +167,12 @@ A stray `handy-computer/parakeet...` entry shows up from the HF cache — ignore
   already used by the desktop. Decode 165-277 tok/s, prefill 7.5k tok/s on a 100k-token
   prompt, needle found, one tool call clean. If it OOMs, close GPU apps or lower `ctx-size`.
 - `models/qwen4/mmproj-F16.gguf` (vision) is downloaded but not wired into the preset.
-- opencode: `llama-local/qwen4`, limit 131072 / 114688 / 16384.
+- opencode: `llama-local/qwen4` and `llama-local/qwen4-heretic`, limit 131072 / 114688 / 16384.
+- Preset `qwen4-heretic` = same weights + `models/qwen4/lora/...Heretic-v3-LoRA.gguf` (200MB) ←
+  `OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF`. Setup check 2026-12-22: 128k ctx,
+  31.3-31.5GB VRAM, 219-255 tok/s decode, tool call clean, 100k needle found. Refusal behavior
+  NOT tested here; the author reports 2/208 refusals and MMLU 81.51 vs 81.58 stock for the
+  merged build (LoRA KL is near-identical).
 
 ## Pulled (2026-11-25): abliterated Qwen3.8-27B for pentest work
 
